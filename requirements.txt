@@ -1,0 +1,18 @@
+streamlit>=1.34
+faiss-cpu>=1.8.0
+rank-bm25>=0.2.2
+sentence-transformers>=3.0.1
+numpy>=1.26
+scikit-learn>=1.5
+markdown-it-py>=3.0.0
+python-dotenv>=1.0.1
+pydantic>=2.8
+uvicorn>=0.30
+fastapi>=0.111
+# Optional local LLM backends
+llama-cpp-python>=0.2.90 ; platform_system != "Windows"
+gpt4all>=2.7.0
+# Optional OpenAI (only if you want cloud fallback)
+openai>=1.35.7
+# Eval helpers
+rapidfuzz>=3.9.6
