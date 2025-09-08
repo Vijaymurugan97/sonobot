@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  sonobot:
+    image: sonobot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PYTHON_IMAGE: python:3.11-slim
+    container_name: sonobot
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      INDEX_DIR: /app/indices/faiss
+      DOCS_DIR: /app/data/docs
+      MODELS_DIR: /app/models
+      APP_TITLE: "SonoBot — Markdown RAG"
+    volumes:
+      - ./data:/app/data
+      - ./indices:/app/indices
+      - ./models:/app/models
+    restart: unless-stopped
+    command: ["streamlit", "run", "src/sonobot/app/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+
+  # One-off indexing task; run with: docker compose run --rm index
+  index:
+    image: sonobot:latest
+    depends_on:
+      - sonobot
+    env_file:
+      - .env
+    environment:
+      INDEX_DIR: /app/indices/faiss
+      DOCS_DIR: /app/data/docs
+      MODELS_DIR: /app/models
+    volumes:
+      - ./data:/app/data
+      - ./indices:/app/indices
+      - ./models:/app/models
+    entrypoint: ["python", "-m", "src.sonobot.indexers.index_md", "--docs", "/app/data/docs", "--index", "/app/indices/faiss"]
+

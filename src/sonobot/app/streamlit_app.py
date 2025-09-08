@@ -1,11 +1,10 @@
 from __future__ import annotations
 import os
 import sys
-import tempfile
 from pathlib import Path
 import streamlit as st
 
-# Add src directory to path for imports
+# Ensure src directory is on sys.path for imports when running via Streamlit
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from sonobot.embeddings.embedding_provider import EmbeddingProvider
@@ -14,9 +13,8 @@ from sonobot.retriever.retriever import Retriever
 from sonobot.rag.pipeline import RAGPipeline
 from sonobot.indexers.index_md import main as reindex_main
 
-st.set_page_config(page_title=os.getenv('APP_TITLE', 'SonoBot – Markdown RAG'), layout='wide')
-
-st.title(os.getenv('APP_TITLE', 'SonoBot – Markdown RAG'))
+st.set_page_config(page_title=os.getenv('APP_TITLE', 'SonoBot — Markdown RAG'), layout='wide')
+st.title(os.getenv('APP_TITLE', 'SonoBot — Markdown RAG'))
 
 INDEX_DIR = os.getenv('INDEX_DIR', 'indices/faiss')
 DOCS_DIR = os.getenv('DOCS_DIR', 'data/docs')
@@ -33,7 +31,6 @@ with st.sidebar:
         st.success(f"Saved {len(uploaded)} files to {DOCS_DIR}")
         if st.button('Reindex now'):
             # trigger index build using CLI logic
-            import sys
             old_argv = sys.argv
             try:
                 sys.argv = ['index_md.py', '--docs', DOCS_DIR, '--index', INDEX_DIR]
@@ -51,7 +48,7 @@ try:
     store.load()
     retriever = Retriever(store, embedder)
     pipeline = RAGPipeline(retriever)
-    
+
     # Chat area
     if 'history' not in st.session_state:
         st.session_state.history = []
@@ -73,8 +70,9 @@ try:
                 st.code(f"{s['file']} :: {s['section']}")
 
     st.divider()
-    st.caption(f"Index has {len(store)} chunks • Model: {embedder.model_name}")
-    
+    st.caption(f"Index has {len(store)} chunks | Model: {embedder.model_name}")
+
 except Exception as e:
     st.error(f"Error initializing application: {str(e)}")
     st.info("Make sure to build the index first using: python -m src.sonobot.indexers.index_md --docs data/docs --index indices/faiss")
+

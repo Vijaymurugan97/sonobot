@@ -14,8 +14,11 @@ from sentence_transformers import SentenceTransformer
 class EmbeddingProvider:
     def __init__(self, model_name: str | None = None):
         if model_name is None:
-            # Get the project root directory (parent of src)
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            # Compute repo root (parent of 'src') and prefer local model there
+            # __file__ = <repo>/src/sonobot/embeddings/embedding_provider.py
+            # parents[0]=embeddings, [1]=sonobot, [2]=src, [3]=<repo>
+            from pathlib import Path
+            project_root = str(Path(__file__).resolve().parents[3])
             local_model = os.path.join(project_root, 'models', 'all-MiniLM-L6-v2')
             print(f"Project root: {project_root}")
             print(f"Checking for local model at: {local_model}")
